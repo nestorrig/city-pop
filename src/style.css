@@ -32,6 +32,27 @@ body[data-cursor="hot"] {
   position: fixed;
   inset: 0;
   z-index: 0;
+  border-radius: 1.25rem;
+}
+
+.clip-frame {
+  position: fixed;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  box-sizing: border-box;
+  border: 1px solid #000;
+  border-radius: 1.25rem;
+  background: transparent;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+body.is-peek .clip-frame,
+body.is-open .clip-frame {
+  visibility: visible;
 }
 
 .webgl {

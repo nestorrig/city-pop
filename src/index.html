@@ -30,7 +30,11 @@
 
     .experience {
       visibility: hidden;
-      clip-path: inset(50%);
+      clip-path: inset(50% round 1.25rem);
+    }
+
+    .clip-frame {
+      visibility: hidden;
     }
 
     .intro,
@@ -39,7 +43,9 @@
     }
 
     body.is-peek .experience,
+    body.is-peek .clip-frame,
     body.is-open .experience,
+    body.is-open .clip-frame,
     body.is-open .intro,
     body.is-open .points {
       visibility: visible;
@@ -51,6 +57,7 @@
   <div class="experience">
     <canvas class="webgl"></canvas>
   </div>
+  <div class="clip-frame" aria-hidden="true"></div>
 
   <div class="gate">
     <div class="gate-copy">

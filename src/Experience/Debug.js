@@ -4,6 +4,7 @@ import { SHOTS } from "../config/shots.js"
 import { Experience } from "./Experience.js"
 import { lightDirection } from "./lightDirection.js"
 import { shadeCut, shadeSoft } from "./World/flatShade.js"
+import { veilCurve, veilEnd, veilFrom, veilStart, veilTint, veilTo } from "./veil.js"
 import { edgeColor, edgeHigh, edgeLow, edgeStrength, nightGain } from "./Rendering.js"
 
 function rawChannels(hex) {
@@ -122,6 +123,41 @@ export class Debug {
     material.addBinding(this.material, "nightGain", { label: "noche", min: 0.4, max: 1, step: 0.01 }).on("change", (event) => {
       if (this.syncing) return
       nightGain.value = event.value
+    })
+
+    this.sky = {
+      color: rawHex(veilTint.value),
+      start: veilStart.value,
+      end: veilEnd.value,
+      from: veilFrom.value,
+      to: veilTo.value,
+      curve: veilCurve.value,
+    }
+    const sky = this.pane.addFolder({ title: "Cielo" })
+    sky.addBinding(this.sky, "color", { label: "color", view: "color" }).on("change", (event) => {
+      if (this.syncing) return
+      const [red, green, blue] = rawChannels(event.value)
+      veilTint.value.set(red, green, blue)
+    })
+    sky.addBinding(this.sky, "start", { label: "inicio", min: 0, max: 1, step: 0.01 }).on("change", (event) => {
+      if (this.syncing) return
+      veilStart.value = event.value
+    })
+    sky.addBinding(this.sky, "end", { label: "final", min: 0, max: 1, step: 0.01 }).on("change", (event) => {
+      if (this.syncing) return
+      veilEnd.value = event.value
+    })
+    sky.addBinding(this.sky, "from", { label: "opacidad inicio", min: 0, max: 1, step: 0.01 }).on("change", (event) => {
+      if (this.syncing) return
+      veilFrom.value = event.value
+    })
+    sky.addBinding(this.sky, "to", { label: "opacidad final", min: 0, max: 1, step: 0.01 }).on("change", (event) => {
+      if (this.syncing) return
+      veilTo.value = event.value
+    })
+    sky.addBinding(this.sky, "curve", { label: "curva", min: 0.15, max: 4, step: 0.01 }).on("change", (event) => {
+      if (this.syncing) return
+      veilCurve.value = event.value
     })
 
     const camera = this.pane.addFolder({ title: "Cámara" })

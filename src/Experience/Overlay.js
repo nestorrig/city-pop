@@ -2,10 +2,13 @@ import gsap from "gsap";
 import { Experience } from "./Experience.js";
 import { revealTitle } from "./titleReveal.js";
 
+const CLIP_RADIUS = 20;
+
 export class Overlay {
   constructor() {
     this.experience = Experience.getInstance();
     this.root = document.querySelector(".gate");
+    this.frame = document.querySelector(".clip-frame");
     this.bar = this.root.querySelector(".loader-bar");
     this.button = this.root.querySelector("button");
     this.music = document.querySelector(".music");
@@ -15,6 +18,7 @@ export class Overlay {
     this.insetY = 50;
     this.clipX = 50;
     this.clipY = 50;
+    this.clipRadius = CLIP_RADIUS;
     this.ready = false;
     this.opening = false;
     this.fitClip();
@@ -58,10 +62,18 @@ export class Overlay {
     }
   }
 
-  applyClip(x, y) {
+  applyClip(x, y, radius = this.clipRadius) {
     this.clipX = x;
     this.clipY = y;
-    this.experience.domElement.style.clipPath = `inset(${y}% ${x}% ${y}% ${x}%)`;
+    this.clipRadius = radius;
+    const round = `${radius}px`;
+    this.experience.domElement.style.clipPath = `inset(${y}% ${x}% ${y}% ${x}% round ${round})`;
+    this.experience.domElement.style.borderRadius = round;
+    this.frame.style.top = `${y}%`;
+    this.frame.style.left = `${x}%`;
+    this.frame.style.width = `${100 - x * 2}%`;
+    this.frame.style.height = `${100 - y * 2}%`;
+    this.frame.style.borderRadius = round;
   }
 
   setProgress(value) {
@@ -104,13 +116,14 @@ export class Overlay {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const reveal = { x: this.clipX, y: this.clipY };
+    const reveal = { x: this.clipX, y: this.clipY, radius: this.clipRadius };
     gsap.to(reveal, {
       x: 0,
       y: 0,
+      radius: 0,
       duration: reduced ? 0 : 1.15,
       ease: "power3.inOut",
-      onUpdate: () => this.applyClip(reveal.x, reveal.y),
+      onUpdate: () => this.applyClip(reveal.x, reveal.y, reveal.radius),
     });
     gsap.set(".intro", { autoAlpha: 1, y: 0 });
     revealTitle(document.querySelector(".intro h2"), {

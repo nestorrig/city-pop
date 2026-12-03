@@ -1,7 +1,8 @@
 import * as THREE from "three/webgpu"
-import { uniform } from "three/tsl"
+import { clamp, float, max, mix, pow, uniform, uv } from "three/tsl"
 import { Experience } from "./Experience.js"
 import { lightDirection } from "./lightDirection.js"
+import { veilCurve, veilEnd, veilFrom, veilStart, veilTint, veilTo } from "./veil.js"
 
 export class Lighting {
   constructor() {
@@ -16,7 +17,39 @@ export class Lighting {
     this.holdLight = false
     this.experience.scene.add(new THREE.AmbientLight("#ffffff", 1))
     this.experience.scene.background = this.day.clone()
+    this.backdrop = uniform(this.day.clone())
+    this.veil = this.createVeil()
     lightDirection.value.copy(this.direction)
+    this.fitVeil()
+    this.experience.ticker.events.on("tick", () => this.fitVeil(), 5)
+  }
+
+  createVeil() {
+    const delta = veilEnd.sub(veilStart)
+    const along = clamp(uv().y.sub(veilStart).div(delta.add(float(0.0001))), 0, 1)
+    const curved = pow(along, max(veilCurve, float(0.05)))
+    const fade = mix(veilFrom, veilTo, curved)
+    const material = new THREE.MeshBasicNodeMaterial()
+    material.colorNode = mix(this.backdrop, veilTint, fade)
+    material.toneMapped = false
+    material.depthWrite = true
+    const veil = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material)
+    veil.name = "sky"
+    veil.frustumCulled = false
+    veil.raycast = () => {}
+    const camera = this.experience.camera.camera
+    camera.add(veil)
+    this.experience.scene.add(camera)
+    return veil
+  }
+
+  fitVeil() {
+    const camera = this.experience.camera.camera
+    const distance = 16
+    const height = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * distance
+    const width = height * camera.aspect
+    this.veil.position.set(0, 0, -distance)
+    this.veil.scale.set(width, height, 1)
   }
 
   setNight(amount, source = "scroll") {
@@ -45,6 +78,7 @@ export class Lighting {
 
   paint(night) {
     this.experience.scene.background.lerpColors(this.day, this.dusk, night)
+    this.backdrop.value.copy(this.experience.scene.background)
     document.body.style.background = `#${this.experience.scene.background.getHexString()}`
     const screen = this.experience.world?.screen?.element
     if (!screen) return
