@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>City Pop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=Righteous&display=swap"
+    rel="stylesheet" />
+  <style>
+    html,
+    body {
+      margin: 0;
+      background: #ff8a3d;
+    }
+
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      background: transparent;
+    }
+
+    .gate-copy>* {
+      opacity: 0;
+    }
+
+    .experience {
+      visibility: hidden;
+      clip-path: inset(50%);
+    }
+
+    .intro,
+    .points {
+      visibility: hidden;
+    }
+
+    body.is-peek .experience,
+    body.is-open .experience,
+    body.is-open .intro,
+    body.is-open .points {
+      visibility: visible;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="experience">
+    <canvas class="webgl"></canvas>
+  </div>
+
+  <div class="gate">
+    <div class="gate-copy">
+      <h1>City pop</h1>
+      <div class="loader" aria-hidden="true">
+        <span class="loader-bar"></span>
+      </div>
+      <button type="button" disabled>Entrar</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="intro">
+      <h2>Un dia city pop</h2>
+      <p>Una mesa frente al mar. De día el cielo es naranja y, al bajar, la noche lo vuelve azul. El monitor siempre se
+        mantiene encendido.</p>
+    </div>
+    <div class="runway" aria-hidden="true"></div>
+  </main>
+
+  <button type="button" class="music" hidden>Pausa</button>
+
+  <script type="module" src="./index.js"></script>
+</body>
+
+</html>
